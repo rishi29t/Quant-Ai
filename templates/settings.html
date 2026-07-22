@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Settings - QuantAI</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav>
+        <div class="logo">
+            <span>⚡</span> QuantAI
+        </div>
+        <ul class="nav-links">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/history">History</a></li>
+            <li><a href="/analytics">Analytics</a></li>
+            <li><a href="/settings" class="active">Settings</a></li>
+            <li><a href="/logout" style="color: var(--accent-rose);">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <header style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                Platform Settings ⚙️
+            </h1>
+            <p style="color: var(--text-secondary);">
+                Customize your limits, add new custom AI models, or remove unused trackers.
+            </p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="color: var(--accent-emerald); margin-bottom: 1.5rem; font-weight: 500;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Add New AI Model Section -->
+        <div class="settings-section" style="border-color: rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.03);">
+            <h3 style="margin-bottom: 1rem; color: var(--accent-indigo); font-size: 1.25rem;">
+                ➕ Add Custom AI Tracker
+            </h3>
+            <form action="/settings/add" method="POST" class="settings-grid">
+                <div class="form-group">
+                    <label for="platform_name">AI Name</label>
+                    <input type="text" id="platform_name" name="platform_name" class="form-control" placeholder="e.g. DeepSeek, Perplexity" required>
+                </div>
+                <div class="form-group">
+                    <label for="plan">Plan</label>
+                    <input type="text" id="plan" name="plan" class="form-control" placeholder="e.g. Pro, Free" required>
+                </div>
+                <div class="form-group">
+                    <label for="max_limit">Max Limit</label>
+                    <input type="number" id="max_limit" name="max_limit" class="form-control" placeholder="50" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="reset_interval">Reset Window</label>
+                    <input type="text" id="reset_interval" name="reset_interval" class="form-control" placeholder="e.g. 3h, 24h" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: auto;">
+                        Add Model
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <h2 style="font-size: 1.5rem; font-weight: 600; margin: 2rem 0 1rem 0;">Existing Trackers</h2>
+
+        <!-- Existing Trackers List -->
+        {% for platform in platforms %}
+            <div class="settings-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="color: var(--text-primary); font-size: 1.25rem;">
+                        {{ platform.platform_name }}
+                    </h3>
+                    <form action="/settings/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this AI tracker?');">
+                        <input type="hidden" name="platform_id" value="{{ platform.id }}">
+                        <button type="submit" style="background: none; border: none; color: var(--accent-rose); font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                            🗑️ Delete Tracker
+                        </button>
+                    </form>
+                </div>
+
+                <form action="/settings" method="POST" class="settings-grid">
+                    <input type="hidden" name="platform_id" value="{{ platform.id }}">
+
+                    <div class="form-group">
+                        <label for="plan-{{ platform.id }}">Subscription Plan</label>
+                        <input type="text" id="plan-{{ platform.id }}" name="plan" class="form-control" value="{{ platform.plan }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="max_limit-{{ platform.id }}">Max Prompt Limit</label>
+                        <input type="number" id="max_limit-{{ platform.id }}" name="max_limit" class="form-control" value="{{ platform.max_limit }}" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reset_interval-{{ platform.id }}">Reset Window</label>
+                        <input type="text" id="reset_interval-{{ platform.id }}" name="reset_interval" class="form-control" value="{{ platform.reset_interval }}" placeholder="e.g. 3h, 5h, 24h" required>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-secondary" style="width: auto;">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+
+    <footer>
+        &copy; 2026 QuantAI. All rights reserved.
+    </footer>
+</body>
+</html>

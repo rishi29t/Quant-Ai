@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - QuantAI</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav>
+        <div class="logo">
+            <span>⚡</span> QuantAI
+        </div>
+        <ul class="nav-links">
+            <li><a href="/dashboard" class="active">Dashboard</a></li>
+            <li><a href="/history">History</a></li>
+            <li><a href="/analytics">Analytics</a></li>
+            <li><a href="/settings">Settings</a></li>
+            <li><a href="/logout" style="color: var(--accent-rose);">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <header style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                Welcome back, {{ session.user_name }}! 👋
+            </h1>
+            <p style="color: var(--text-secondary);">
+                Track and manage your AI prompt limits in real-time.
+            </p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="color: var(--accent-emerald); margin-bottom: 1.5rem; font-weight: 500;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Platform Cards Grid -->
+        <div class="dashboard-grid">
+            {% for platform in platforms %}
+                {% set percentage = ((platform.used_messages / platform.max_limit) * 100) | round(1) %}
+                {% set status_class = 'status-safe' %}
+                {% if percentage >= 90 %}
+                    {% set status_class = 'status-danger' %}
+                {% elif percentage >= 60 %}
+                    {% set status_class = 'status-warning' %}
+                {% endif %}
+
+                <div class="card {{ status_class }}" id="card-{{ platform.id }}" data-next-reset="{{ platform.next_reset if platform.next_reset else '' }}">
+                    <div class="card-header">
+                        <div class="platform-info">
+                            <h3>{{ platform.platform_name }}</h3>
+                        </div>
+                        <span class="platform-plan">{{ platform.plan }}</span>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="counter-wrapper">
+                            <div>
+                                <span class="counter-value" id="used-{{ platform.id }}">{{ platform.used_messages }}</span>
+                                <span class="counter-limit">/ {{ platform.max_limit }} prompts</span>
+                            </div>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">
+                                {{ percentage }}%
+                            </span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: {{ percentage if percentage <= 100 else 100 }}%;"></div>
+                        </div>
+
+                        <div class="reset-timer-text">
+                            <span>⏱️ </span>
+                            <span id="timer-{{ platform.id }}" data-interval="{{ platform.reset_interval }}">
+                                Resets every {{ platform.reset_interval }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Interactive Buttons -->
+                    <div class="card-actions">
+                        <button class="btn-icon btn-icon-plus" onclick="updateUsage({{ platform.id }}, 1)">
+                            +1 Prompt
+                        </button>
+                        <button class="btn-icon btn-icon-minus" onclick="updateUsage({{ platform.id }}, -1)">
+                            -1
+                        </button>
+                        <button class="btn-icon" onclick="resetUsage({{ platform.id }})">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 QuantAI. All rights reserved.
+    </footer>
+
+    <!-- JavaScript for Dynamic Actions & Timers -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

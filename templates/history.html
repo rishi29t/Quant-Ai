@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usage History - QuantAI</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav>
+        <div class="logo">
+            <span>⚡</span> QuantAI
+        </div>
+        <ul class="nav-links">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/history" class="active">History</a></li>
+            <li><a href="/analytics">Analytics</a></li>
+            <li><a href="/settings">Settings</a></li>
+            <li><a href="/logout" style="color: var(--accent-rose);">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <header style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                Usage Audit History 📜
+            </h1>
+            <p style="color: var(--text-secondary);">
+                A complete chronological log of all your prompt increments, decrements, and resets.
+            </p>
+        </header>
+
+        {% if history_items %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Platform</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in history_items %}
+                            <tr>
+                                <td style="color: var(--text-secondary); font-family: monospace;">
+                                    {{ log.timestamp }}
+                                </td>
+                                <td style="font-weight: 600;">
+                                    {{ log.platform }}
+                                </td>
+                                <td>
+                                    {% if '+1' in log.action %}
+                                        <span class="badge badge-plus">{{ log.action }}</span>
+                                    {% elif '-1' in log.action %}
+                                        <span class="badge badge-minus">{{ log.action }}</span>
+                                    {% else %}
+                                        <span class="badge badge-reset">{{ log.action }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card" style="text-align: center; padding: 3rem; margin-top: 2rem;">
+                <h3 style="color: var(--text-secondary); font-weight: 500;">No history logged yet!</h3>
+                <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                    Go to your <a href="/dashboard" style="color: var(--accent-indigo);">Dashboard</a> and click +1 Prompt to see logs appear here.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+
+    <footer>
+        &copy; 2026 QuantAI. All rights reserved.
+    </footer>
+</body>
+</html>
