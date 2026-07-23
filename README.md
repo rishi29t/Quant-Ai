@@ -2,7 +2,7 @@
 
 A full-stack, real-time web application designed to track, manage, and analyze prompt limits across multiple AI platforms (ChatGPT, Claude, Gemini, Copilot, DeepSeek, Perplexity, etc.).
 
-![QuantAI Banner](https://img.shields.io/badge/Python-3.12-blue.svg) ![Flask](https://img.shields.io/badge/Flask-3.0.3-green.svg) ![SQLite](https://img.shields.io/badge/SQLite-3-blue.svg) ![License](https://img.shields.io/badge/License-MIT-orange.svg)
+![QuantAI Banner](https://img.shields.io/badge/Python-3.12-blue.svg) ![Flask](https://img.shields.io/badge/Flask-3.0.3-green.svg) ![SQLite](https://img.shields.io/badge/SQLite-3-blue.svg)
 
 ---
 
